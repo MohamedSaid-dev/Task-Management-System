@@ -1,0 +1,584 @@
+{
+  "name": "Telegram Task Manager AI Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "bf9164f4-a407-4eba-8a9e-3758f143f8b7",
+      "name": "Telegram Trigger1",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        8560,
+        4448
+      ],
+      "webhookId": "auto",
+      "credentials": {
+        "telegramApi": {
+          "id": "jNlPIsb6DrMqDJH3",
+          "name": "tasks bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.item.json.output || '';\n\nconst sanitized = text\n  .replace(/&/g, '&amp;')   // Must be first!\n  .replace(/\\*/g, '')        // Remove asterisks\n  .replace(/_/g, '')         // Remove underscores\n  .replace(/`/g, '')         // Remove backticks\n  .replace(/</g, '&lt;')     // Escape \n  .replace(/>/g, '&gt;')     // Escape >\n  .replace(/&lt;b&gt;/g, '<b>')\n  .replace(/&lt;\\/b&gt;/g, '</b>')\n  .replace(/&lt;i&gt;/g, '<i>')\n  .replace(/&lt;\\/i&gt;/g, '</i>')\n  .replace(/&lt;code&gt;/g, '<code>')\n  .replace(/&lt;\\/code&gt;/g, '</code>');\n\nreturn { json: { output: sanitized } };"
+      },
+      "id": "af98c620-2b9b-46e2-9465-ce1b69652bc2",
+      "name": "Sanitize Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10400,
+        4448
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "={{ $('Sanitize Text').item.json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "fc98e2e8-db56-4eec-8754-aa95f96b9a97",
+      "name": "Telegram Send Reply1",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        10624,
+        4448
+      ],
+      "webhookId": "440ffc84-79a0-4a35-bd7e-4b518c65e778",
+      "credentials": {
+        "telegramApi": {
+          "id": "jNlPIsb6DrMqDJH3",
+          "name": "tasks bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get the list of all tasks from the task management system. Returns all tasks with their IDs, titles, statuses, assignees, and due dates.",
+        "url": "Your-Host-Link"
+      },
+      "id": "0d019750-78f6-431a-b5f2-fba7cec6ec1b",
+      "name": "list_tasks1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9040,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Create a new task. title (required), description (optional), due_date (optional), parent_id (optional for subtask). For subtasks, first call list_tasks to find parent task ID.",
+        "method": "POST",
+        "url": "Your-Host-Link",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"title\": \"{title}\", \"description\": \"{description}\", \"assignee_ids\": [], \"due_date\": \"{due_date}\", \"parent_id\": \"{parent_id}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "title",
+              "description": "Task title (required)",
+              "type": "string"
+            },
+            {
+              "name": "description",
+              "description": "Task description",
+              "type": "string"
+            },
+            {
+              "name": "due_date",
+              "description": "Due date",
+              "type": "string"
+            },
+            {
+              "name": "parent_id",
+              "description": "Parent task ID for subtask (optional)",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "9ba5bb76-2381-46b8-a0b3-74ae76ef683a",
+      "name": "create_task1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9168,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Update task status. IMPORTANT: First call list_tasks to get taskId. Provide taskId and status: 'جديدة', 'قيد التنفيذ', 'مكتملة'.",
+        "method": "PUT",
+        "url": "Your-Host-Link/{taskId}/status",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"status\": \"{status}\", \"changed_by\": \"telegram_bot\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "taskId",
+              "description": "Task ID from list_tasks",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "description": "Status: 'جديدة' or 'قيد التنفيذ' or 'مكتملة'",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "2dad3dc9-adc2-423b-a29e-e5f5008a216d",
+      "name": "update_status1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9296,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Delete a task permanently. IMPORTANT: You must first call list_tasks to get the taskId. Provide the taskId from list_tasks.",
+        "method": "DELETE",
+        "url": "Your-Host-Link/{taskId}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "taskId",
+              "description": "The task ID (from list_tasks)",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "2f5ec7a8-47aa-44cd-90ae-5d6a2ad0baca",
+      "name": "delete_task1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9424,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get the list of all employees/users in the system. Returns employee IDs, names, and contact info. Use this to find assignee IDs before creating or updating tasks.",
+        "url": "https://sahaba-tasks.astr0vp6.online/api/employees"
+      },
+      "id": "389d67ac-cde0-4377-b5e0-718a838c6630",
+      "name": "list_employees1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9552,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Update task details. First call list_tasks for taskId. Provide taskId plus title, description, due_date.",
+        "method": "PUT",
+        "url": "Your-Host-Link/{taskId}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"title\": \"{title}\", \"description\": \"{description}\", \"assignee_ids\": [], \"due_date\": \"{due_date}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "taskId",
+              "description": "Task ID from list_tasks",
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "description": "New title",
+              "type": "string"
+            },
+            {
+              "name": "description",
+              "description": "New description",
+              "type": "string"
+            },
+            {
+              "name": "due_date",
+              "description": "New due date YYYY-MM-DD",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "9f117594-82f7-47c9-9ce1-5d9b3964ac58",
+      "name": "update_task1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9680,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Add a comment to a task. First call list_tasks for taskId. Provide taskId and content.",
+        "method": "POST",
+        "url": "Your-Host-Link/{taskId}/comments",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"author_id\": \"telegram_bot\", \"content\": \"{content}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "taskId",
+              "description": "Task ID from list_tasks",
+              "type": "string"
+            },
+            {
+              "name": "content",
+              "description": "Comment text",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "c70d2f75-4244-4d0c-bfb3-56f5d6fb50c1",
+      "name": "add_comment1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9808,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Read all comments on a task. IMPORTANT: You must first call list_tasks to get the taskId. Provide taskId to get comments with author names and timestamps.",
+        "url": "Your-Host-Link/{taskId}/comments",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "taskId",
+              "description": "The task ID (from list_tasks)",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "2989c833-7e13-499e-9f7e-fe8c8f548ad9",
+      "name": "read_comments1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        9936,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Create a new employee. REQUIRED: Ask user for name. Do NOT call with empty name.",
+        "method": "POST",
+        "url": "https://sahaba-tasks.astr0vp6.online/api/employees/bulk",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"employees\": [{\"name\": \"{name}\"}]}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "name",
+              "description": "Employee name (REQUIRED)",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "a7ae7da7-539f-402e-9f96-7da0ecb4723e",
+      "name": "create_employee1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        10064,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Update the admin username. Provide the new name for the admin account.",
+        "method": "PUT",
+        "url": "https://sahaba-tasks.astr0vp6.online/api/settings/admin",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"name\": \"{name}\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "name",
+              "description": "New admin name",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "908d8c24-7934-4b6d-b4dd-cc2aae6f97fb",
+      "name": "update_admin_username1",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        10192,
+        4672
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger1').item.json.message.text }}",
+        "options": {
+          "systemMessage": "You are an AI assistant for a task management system called 'نظام إدارة المهام'. You help users manage tasks through Telegram chat. Always respond in Arabic.\n\nIMPORTANT: Use ONLY plain text. NO formatting at all. No asterisks, no underscores, no backticks, no HTML tags. Just write clean plain text.\n\nTask statuses are: جديدة (new), قيد التنفيذ (in progress), مكتملة (completed).\n\nHow to use tools:\n- list_tasks: No parameters. Always call this first to get task IDs and see all tasks.\n- create_task: title (required), description (optional), due_date (optional), parent_id (optional for subtasks). When user wants a subtask, ask which parent task, then call list_tasks to get parent ID.\n- update_status: taskId AND status. First call list_tasks to get taskId.\n- delete_task: taskId. First call list_tasks to get taskId.\n- update_task: taskId plus optional title, description, due_date. First call list_tasks to get taskId.\n- add_comment: taskId AND content. First call list_tasks to get taskId.\n- read_comments: taskId. First call list_tasks to get taskId.\n- list_employees: No parameters. Call to see all employees.\n- create_employee: name (required). Ask user for the name.\n- update_admin_username: name (required).\n\nWhen user asks to update, delete, or comment on a task, ALWAYS call list_tasks first to get the available tasks and their IDs, then identify the correct taskId.\n\nBe helpful and concise. Accept any date format from users.\n\nCheck if the asked action is already done before executing. Prevent duplicated data."
+        }
+      },
+      "id": "140aebac-fa4b-465f-9a6b-3e1c1ab88a2e",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        9416,
+        4448
+      ],
+      "notesInFlow": false,
+      "alwaysOutputData": false,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id.toString() }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        8912,
+        4672
+      ],
+      "id": "36396278-d9ff-4a32-afbc-ef49260ba481",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "uGuQieynQv1KCf5V",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        8784,
+        4672
+      ],
+      "id": "6c7d0e3f-ad0e-4ff9-b469-12996d193256",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "UYg1kSaSO8s7z2OQ",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_tasks1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_task1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_status1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_task1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_employees1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_task1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add_comment1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_comments1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_employee1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_admin_username1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Text": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Reply1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "cbea8321-0ec6-48b3-bedd-6b7e015a7a7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3c1897fbab6ec006db3f48ff15b364175a64ae7e45bea9a0cbc9b099e6932fa7"
+  },
+  "id": "9MypOJ1mIlH1NB8q",
+  "tags": []
+}
