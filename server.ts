@@ -576,38 +576,67 @@ async function startServer() {
       db.transaction((items: any[]) => {
         const admin = db.prepare('SELECT id FROM employees WHERE role = ?').get('admin') as any;
 
+        const insertComment = db.prepare('INSERT INTO task_comments (id, task_id, author_id, content, created_at) VALUES (?, ?, ?, ?, ?)');
+
         for (const item of items) {
-          const newId = uuidv4();
+          const snapshotId = uuidv4();
           const newDueDate = getNextDueDate(item.next_due_date, item.repeat_cycle);
+          const taskRow = db.prepare('SELECT * FROM tasks WHERE id = ?').get(item.task_id) as any;
 
           db.prepare(
-            'INSERT INTO tasks (id, title, description, parent_id, due_date, is_repeatable, repeat_cycle, repeat_children, repeat_parent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-          ).run(newId, item.title, item.description, item.parent_id, item.next_due_date, 0, null, 0, item.task_id);
+            'INSERT INTO tasks (id, title, description, status, parent_id, due_date, is_repeatable, repeat_cycle, repeat_children, repeat_parent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          ).run(snapshotId, taskRow.title, taskRow.description, taskRow.status, taskRow.parent_id, item.next_due_date, 0, null, 0, item.task_id);
 
           const assigneeRows = db.prepare('SELECT employee_id FROM task_assignees WHERE task_id = ?').all(item.task_id) as any[];
           const insertAssignee = db.prepare('INSERT OR IGNORE INTO task_assignees (task_id, employee_id) VALUES (?, ?)');
           for (const row of assigneeRows) {
-            insertAssignee.run(newId, row.employee_id);
-            createNotification(row.employee_id, `تم إنشاء مهمة متكررة جديدة: ${item.title}`, newId);
+            insertAssignee.run(snapshotId, row.employee_id);
           }
 
-          if (admin && !assigneeRows.some(r => r.employee_id === admin.id)) {
-            createNotification(admin.id, `تم إنشاء مهمة متكررة جديدة: ${item.title}`, newId);
+          const comments = db.prepare('SELECT * FROM task_comments WHERE task_id = ?').all(item.task_id) as any[];
+          for (const comment of comments) {
+            insertComment.run(uuidv4(), snapshotId, comment.author_id, comment.content, comment.created_at);
           }
 
           if (item.repeat_children) {
             const childTasks = db.prepare('SELECT * FROM tasks WHERE parent_id = ?').all(item.task_id) as any[];
             for (const child of childTasks) {
-              const childId = uuidv4();
+              const childSnapshotId = uuidv4();
               db.prepare(
-                'INSERT INTO tasks (id, title, description, parent_id, due_date, is_repeatable, repeat_cycle, repeat_children, repeat_parent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-              ).run(childId, child.title, child.description, newId, item.next_due_date, 0, null, 0, child.id);
+                'INSERT INTO tasks (id, title, description, status, parent_id, due_date, is_repeatable, repeat_cycle, repeat_children, repeat_parent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+              ).run(childSnapshotId, child.title, child.description, child.status, snapshotId, item.next_due_date, 0, null, 0, child.id);
 
               const childAssignees = db.prepare('SELECT employee_id FROM task_assignees WHERE task_id = ?').all(child.id) as any[];
               for (const row of childAssignees) {
-                insertAssignee.run(childId, row.employee_id);
+                insertAssignee.run(childSnapshotId, row.employee_id);
+              }
+
+              const childComments = db.prepare('SELECT * FROM task_comments WHERE task_id = ?').all(child.id) as any[];
+              for (const comment of childComments) {
+                insertComment.run(uuidv4(), childSnapshotId, comment.author_id, comment.content, comment.created_at);
               }
             }
+          }
+
+          db.prepare('DELETE FROM task_comments WHERE task_id = ?').run(item.task_id);
+          const childTasks = db.prepare('SELECT * FROM tasks WHERE parent_id = ?').all(item.task_id) as any[];
+          for (const child of childTasks) {
+            db.prepare('DELETE FROM task_comments WHERE task_id = ?').run(child.id);
+          }
+
+          db.prepare('UPDATE tasks SET status = ?, due_date = ? WHERE id = ?')
+            .run('جديدة', newDueDate, item.task_id);
+
+          for (const child of childTasks) {
+            db.prepare('UPDATE tasks SET status = ?, due_date = ? WHERE id = ?')
+              .run('جديدة', newDueDate, child.id);
+          }
+
+          for (const row of assigneeRows) {
+            createNotification(row.employee_id, `تم تجديد المهمة المتكررة: ${item.title}`, item.task_id);
+          }
+          if (admin && !assigneeRows.some(r => r.employee_id === admin.id)) {
+            createNotification(admin.id, `تم تجديد المهمة المتكررة: ${item.title}`, item.task_id);
           }
 
           db.prepare('UPDATE repeatable_tasks SET last_spawned_at = ?, next_due_date = ? WHERE task_id = ?')

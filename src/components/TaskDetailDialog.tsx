@@ -186,9 +186,9 @@ export default function TaskDetailDialog({
             </div>
 
           </div>
-          {task.description && (
-            <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{task.description}</p>
-          )}
+           {task.description && (
+             <p className="text-sm text-muted-foreground mt-3 leading-relaxed line-clamp-3">{task.description}</p>
+           )}
         </DialogHeader>
 
         <div className="flex-1 min-h-0 flex flex-col">

@@ -348,7 +348,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
   if (page === 'employees') {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center size-10 rounded-lg bg-primary/10">
               <UsersIcon className="size-5 text-primary" />
@@ -358,7 +358,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
               <p className="text-sm text-muted-foreground">إضافة وإدارة فريق العمل</p>
             </div>
           </div>
-          <Badge variant="secondary">{employees.filter(e => e.role !== 'admin').length} موظف</Badge>
+          <Badge variant="secondary" className="hidden sm:inline-flex">{employees.filter(e => e.role !== 'admin').length} موظف</Badge>
         </div>
 
         <Card>
@@ -390,7 +390,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
 
         <Card>
           <CardHeader className="border-b bg-muted/30">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <CardTitle className="text-base">قائمة الموظفين</CardTitle>
               <div className="relative">
                 <SearchIcon className="size-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -398,7 +398,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
                   placeholder="بحث بالاسم..."
                   value={employeeSearch}
                   onChange={e => setEmployeeSearch(e.target.value)}
-                  className="pr-8 h-8 text-sm w-48"
+                  className="pr-8 h-8 text-sm w-full sm:w-48"
                 />
               </div>
             </div>
@@ -482,7 +482,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center size-10 rounded-lg bg-primary/10">
             <ClipboardListIcon className="size-5 text-primary" />
@@ -492,11 +492,11 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
             <p className="text-sm text-muted-foreground">إنشاء وتتبع جميع المهام</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="secondary">{parentTasks.length} مهمة</Badge>
-          <Button onClick={() => setShowTaskForm(!showTaskForm)}>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Badge variant="secondary" className="hidden sm:inline-flex">{parentTasks.length} مهمة</Badge>
+          <Button onClick={() => setShowTaskForm(!showTaskForm)} size="sm">
             {showTaskForm ? <ChevronUpIcon className="size-4" /> : <PlusIcon className="size-4" />}
-            {showTaskForm ? 'إخفاء النموذج' : 'مهمة جديدة'}
+            <span className="hidden sm:inline">{showTaskForm ? 'إخفاء النموذج' : 'مهمة جديدة'}</span>
           </Button>
         </div>
       </div>
@@ -510,13 +510,13 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
         </div>
       )}
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex items-center gap-1 rounded-lg border bg-card p-1 w-fit">
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1 rounded-lg border bg-card p-1 overflow-x-auto">
           {taskFilters.map(f => (
             <button
               key={f.value}
               onClick={() => setTaskFilter(f.value)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 taskFilter === f.value
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -679,7 +679,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
 
       <Card>
         <CardHeader className="border-b bg-muted/30 pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <CardTitle className="text-base">قائمة المهام</CardTitle>
             <div className="relative">
               <SearchIcon className="size-4 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -687,7 +687,7 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
                 placeholder="بحث في المهام..."
                 value={taskSearch}
                 onChange={e => setTaskSearch(e.target.value)}
-                className="pr-8 h-8 text-sm w-52"
+                className="pr-8 h-8 text-sm w-full sm:w-52"
               />
             </div>
           </div>
@@ -711,31 +711,31 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
                 return (
                   <div key={parent.id}>
                     <div
-                      className="flex items-center gap-4 px-5 py-4 hover:bg-muted/30 transition-colors cursor-pointer"
+                      className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 sm:px-5 py-4 hover:bg-muted/30 transition-colors cursor-pointer"
                       onClick={() => { if (hasSubs) toggleExpanded(parent.id); }}
                     >
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-sm text-foreground">{parent.title}</span>
+                        <div className="flex items-center gap-2 flex-nowrap overflow-hidden">
+                          <span className="font-medium text-sm text-foreground truncate">{parent.title}</span>
                           {isOverdue(parent) && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 shrink-0">
                               متأخرة
                             </span>
                           )}
                           {!!parent.is_repeatable && parent.repeat_cycle && (
-                            <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                            <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400 shrink-0">
                               <RepeatIcon className="size-3" />
                               {cycleLabels[parent.repeat_cycle] || parent.repeat_cycle}
                             </span>
                           )}
                           {parent.repeat_parent_id && (
-                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-400">
+                            <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-400 shrink-0">
                               مهمة متكررة
                             </span>
                           )}
                         </div>
                         {parent.description && (
-                          <p className="text-xs text-muted-foreground mt-1 truncate max-w-md">{parent.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 sm:truncate sm:max-w-md">{parent.description}</p>
                         )}
                         <div className="flex items-center gap-3 mt-1 flex-wrap">
                           {assigneeNames.length > 0 && (
@@ -753,74 +753,76 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center justify-between gap-2 sm:gap-3 shrink-0">
                         {hasSubs && (
                           <span className="text-xs text-muted-foreground tabular-nums">
                             مهام فرعية {doneSubs}/{subTasks.length}
                           </span>
                         )}
-                        <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${statusConfig[parent.status as keyof typeof statusConfig].color}`}>
-                          {parent.status}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={(e) => { e.stopPropagation(); setSelectedTask(parent); }}
-                          title="المحادثة"
-                          className="relative"
-                        >
-                          <MessageSquareIcon className="size-3.5 text-muted-foreground" />
-                          {commentCounts[parent.id] > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
-                              {commentCounts[parent.id]}
-                            </span>
-                          )}
-                        </Button>
-                        {hasSubs && (
+                        <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
+                          <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${statusConfig[parent.status as keyof typeof statusConfig].color}`}>
+                            {parent.status}
+                          </span>
                           <Button
                             variant="ghost"
                             size="icon-xs"
-                            onClick={(e) => { e.stopPropagation(); toggleExpanded(parent.id); }}
+                            onClick={(e) => { e.stopPropagation(); setSelectedTask(parent); }}
+                            title="المحادثة"
+                            className="relative"
                           >
-                            {isExpanded ? <ChevronUpIcon className="size-3.5 text-muted-foreground" /> : <ChevronDownIcon className="size-3.5 text-muted-foreground" />}
+                            <MessageSquareIcon className="size-3.5 text-muted-foreground" />
+                            {commentCounts[parent.id] > 0 && (
+                              <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
+                                {commentCounts[parent.id]}
+                              </span>
+                            )}
                           </Button>
-                        )}
-                        <Popover>
-                          <PopoverTrigger
-                            className="inline-flex items-center justify-center size-6 rounded-md hover:bg-muted transition-colors"
-                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                          >
-                            <MoreVerticalIcon className="size-3.5 text-muted-foreground" />
-                          </PopoverTrigger>
-                          <PopoverContent align="end" className="w-40 p-1">
-                            <p className="px-2.5 py-1 text-[10px] text-muted-foreground font-medium">تغيير الحالة</p>
-                            {(['جديدة', 'قيد التنفيذ', 'مكتملة'] as const).map(s => (
+                          {hasSubs && (
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={(e) => { e.stopPropagation(); toggleExpanded(parent.id); }}
+                            >
+                              {isExpanded ? <ChevronUpIcon className="size-3.5 text-muted-foreground" /> : <ChevronDownIcon className="size-3.5 text-muted-foreground" />}
+                            </Button>
+                          )}
+                          <Popover>
+                            <PopoverTrigger
+                              className="inline-flex items-center justify-center size-7 rounded-md hover:bg-muted transition-colors"
+                              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                            >
+                              <MoreVerticalIcon className="size-3.5 text-muted-foreground" />
+                            </PopoverTrigger>
+                            <PopoverContent align="end" className="w-40 p-1">
+                              <p className="px-2.5 py-1 text-[10px] text-muted-foreground font-medium">تغيير الحالة</p>
+                              {(['جديدة', 'قيد التنفيذ', 'مكتملة'] as const).map(s => (
+                                <button
+                                  key={s}
+                                  disabled={parent.status === s}
+                                  className={`flex items-center gap-2 w-full rounded-md px-2.5 py-1 text-sm transition-colors ${parent.status === s ? 'text-muted-foreground opacity-50' : 'hover:bg-muted'}`}
+                                  onClick={() => { handleStatusChange(parent.id, s); }}
+                                >
+                                  <span className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium ${statusConfig[s].color}`}>{s}</span>
+                                </button>
+                              ))}
+                              <div className="my-1 h-px bg-border" />
                               <button
-                                key={s}
-                                disabled={parent.status === s}
-                                className={`flex items-center gap-2 w-full rounded-md px-2.5 py-1 text-sm transition-colors ${parent.status === s ? 'text-muted-foreground opacity-50' : 'hover:bg-muted'}`}
-                                onClick={() => { handleStatusChange(parent.id, s); }}
+                                className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm hover:bg-muted transition-colors"
+                                onClick={() => openEdit(parent)}
                               >
-                                <span className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium ${statusConfig[s].color}`}>{s}</span>
+                                <PencilIcon className="size-3.5" />
+                                تعديل
                               </button>
-                            ))}
-                            <div className="my-1 h-px bg-border" />
-                            <button
-                              className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm hover:bg-muted transition-colors"
-                              onClick={() => openEdit(parent)}
-                            >
-                              <PencilIcon className="size-3.5" />
-                              تعديل
-                            </button>
-                            <button
-                              className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                              onClick={() => setDeleteTarget({ type: 'task', id: parent.id, name: parent.title })}
-                            >
-                              <TrashIcon className="size-3.5" />
-                              حذف
-                            </button>
-                          </PopoverContent>
-                        </Popover>
+                              <button
+                                className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                                onClick={() => setDeleteTarget({ type: 'task', id: parent.id, name: parent.title })}
+                              >
+                                <TrashIcon className="size-3.5" />
+                                حذف
+                              </button>
+                            </PopoverContent>
+                          </Popover>
+                        </div>
                       </div>
                     </div>
 
@@ -829,101 +831,101 @@ export default function AdminDashboard({ page, currentUser }: AdminDashboardProp
                         {subTasks.map(sub => {
                            const subAssigneeNames = getAssigneeNames(sub.assignee_ids || []);
                            return (
-                             <div key={sub.id} className="flex items-center gap-4 px-5 py-3 pr-12 border-b last:border-0 hover:bg-muted/30 transition-colors">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="text-sm text-foreground">{sub.title}</span>
-                                      {isOverdue(sub) && (
-                                        <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
-                                          متأخرة
-                                        </span>
-                                      )}
-                                      {!!sub.is_repeatable && sub.repeat_cycle && (
-                                        <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
-                                          <RepeatIcon className="size-3" />
-                                          {cycleLabels[sub.repeat_cycle] || sub.repeat_cycle}
-                                        </span>
-                                      )}
-                                      {sub.repeat_parent_id && (
-                                        <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-400">
-                                          مهمة متكررة
-                                        </span>
-                                      )}
-                                    </div>
-                                    {sub.description && (
-                                      <p className="text-xs text-muted-foreground mt-1 truncate max-w-md">{sub.description}</p>
-                                    )}
-                                    <div className="flex items-center gap-3 mt-1 flex-wrap">
-                                      {subAssigneeNames.length > 0 && (
-                                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                          <UsersIcon className="size-3" />
-                                          {subAssigneeNames.join('، ')}
-                                        </span>
-                                      )}
-                                      {sub.due_date && (
-                                        <span className={`flex items-center gap-1 text-xs ${isOverdue(sub) ? 'text-red-600 dark:text-red-400 font-medium' : 'text-muted-foreground'}`}>
-                                          <CalendarIcon className="size-3" />
-                                          {sub.due_date}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                 <div className="flex items-center gap-3 shrink-0">
-                                   <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${statusConfig[sub.status as keyof typeof statusConfig].color}`}>
-                                     {sub.status}
-                                   </span>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={() => setSelectedTask(sub)}
-                                    title="المحادثة"
-                                    className="relative"
-                                  >
-                                    <MessageSquareIcon className="size-3.5 text-muted-foreground" />
-                                    {commentCounts[sub.id] > 0 && (
-                                      <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
-                                        {commentCounts[sub.id]}
-                                      </span>
-                                    )}
-                                  </Button>
-                                  <Popover>
-                                    <PopoverTrigger
-                                      className="inline-flex items-center justify-center size-6 rounded-md hover:bg-muted transition-colors"
-                                      onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                                    >
-                                      <MoreVerticalIcon className="size-3.5 text-muted-foreground" />
-                                    </PopoverTrigger>
-                                    <PopoverContent align="end" className="w-40 p-1">
-                                      <p className="px-2.5 py-1 text-[10px] text-muted-foreground font-medium">تغيير الحالة</p>
-                                      {(['جديدة', 'قيد التنفيذ', 'مكتملة'] as const).map(s => (
-                                        <button
-                                          key={s}
-                                          disabled={sub.status === s}
-                                          className={`flex items-center gap-2 w-full rounded-md px-2.5 py-1 text-sm transition-colors ${sub.status === s ? 'text-muted-foreground opacity-50' : 'hover:bg-muted'}`}
-                                          onClick={() => { handleStatusChange(sub.id, s); }}
-                                        >
-                                          <span className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium ${statusConfig[s].color}`}>{s}</span>
-                                        </button>
-                                      ))}
-                                      <div className="my-1 h-px bg-border" />
-                                      <button
-                                        className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm hover:bg-muted transition-colors"
-                                        onClick={() => openEdit(sub)}
-                                      >
-                                        <PencilIcon className="size-3.5" />
-                                        تعديل
-                                      </button>
-                                      <button
-                                        className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                                        onClick={() => setDeleteTarget({ type: 'task', id: sub.id, name: sub.title })}
-                                      >
-                                        <TrashIcon className="size-3.5" />
-                                        حذف
-                                      </button>
-                                    </PopoverContent>
-                                  </Popover>
-                               </div>
-                             </div>
+                             <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 sm:px-5 py-3 sm:pr-12 border-b last:border-0 hover:bg-muted/30 transition-colors">
+                                     <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-2 flex-nowrap overflow-hidden">
+                                        <span className="text-sm text-foreground truncate">{sub.title}</span>
+                                        {isOverdue(sub) && (
+                                          <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 shrink-0">
+                                            متأخرة
+                                          </span>
+                                        )}
+                                        {!!sub.is_repeatable && sub.repeat_cycle && (
+                                          <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400 shrink-0">
+                                            <RepeatIcon className="size-3" />
+                                            {cycleLabels[sub.repeat_cycle] || sub.repeat_cycle}
+                                          </span>
+                                        )}
+                                        {sub.repeat_parent_id && (
+                                          <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-400 shrink-0">
+                                            مهمة متكررة
+                                          </span>
+                                        )}
+                                      </div>
+                                     {sub.description && (
+                                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 sm:truncate sm:max-w-md">{sub.description}</p>
+                                     )}
+                                     <div className="flex items-center gap-3 mt-1 flex-wrap">
+                                       {subAssigneeNames.length > 0 && (
+                                         <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                           <UsersIcon className="size-3" />
+                                           {subAssigneeNames.join('، ')}
+                                         </span>
+                                       )}
+                                       {sub.due_date && (
+                                         <span className={`flex items-center gap-1 text-xs ${isOverdue(sub) ? 'text-red-600 dark:text-red-400 font-medium' : 'text-muted-foreground'}`}>
+                                           <CalendarIcon className="size-3" />
+                                           {sub.due_date}
+                                         </span>
+                                       )}
+                                     </div>
+                                   </div>
+                                   <div className="flex items-center justify-start gap-2 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap">
+                                    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${statusConfig[sub.status as keyof typeof statusConfig].color}`}>
+                                      {sub.status}
+                                    </span>
+                                   <Button
+                                     variant="ghost"
+                                     size="icon-xs"
+                                     onClick={() => setSelectedTask(sub)}
+                                     title="المحادثة"
+                                     className="relative"
+                                   >
+                                     <MessageSquareIcon className="size-3.5 text-muted-foreground" />
+                                     {commentCounts[sub.id] > 0 && (
+                                       <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground">
+                                         {commentCounts[sub.id]}
+                                       </span>
+                                     )}
+                                   </Button>
+                                   <Popover>
+                                     <PopoverTrigger
+                                       className="inline-flex items-center justify-center size-7 rounded-md hover:bg-muted transition-colors"
+                                       onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                                     >
+                                       <MoreVerticalIcon className="size-3.5 text-muted-foreground" />
+                                     </PopoverTrigger>
+                                     <PopoverContent align="end" className="w-40 p-1">
+                                       <p className="px-2.5 py-1 text-[10px] text-muted-foreground font-medium">تغيير الحالة</p>
+                                       {(['جديدة', 'قيد التنفيذ', 'مكتملة'] as const).map(s => (
+                                         <button
+                                           key={s}
+                                           disabled={sub.status === s}
+                                           className={`flex items-center gap-2 w-full rounded-md px-2.5 py-1 text-sm transition-colors ${sub.status === s ? 'text-muted-foreground opacity-50' : 'hover:bg-muted'}`}
+                                           onClick={() => { handleStatusChange(sub.id, s); }}
+                                         >
+                                           <span className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium ${statusConfig[s].color}`}>{s}</span>
+                                         </button>
+                                       ))}
+                                       <div className="my-1 h-px bg-border" />
+                                       <button
+                                         className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm hover:bg-muted transition-colors"
+                                         onClick={() => openEdit(sub)}
+                                       >
+                                         <PencilIcon className="size-3.5" />
+                                         تعديل
+                                       </button>
+                                       <button
+                                         className="flex items-center gap-2 w-full rounded-md px-2.5 py-1.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                                         onClick={() => setDeleteTarget({ type: 'task', id: sub.id, name: sub.title })}
+                                       >
+                                         <TrashIcon className="size-3.5" />
+                                         حذف
+                                       </button>
+                                     </PopoverContent>
+                                   </Popover>
+                                </div>
+                              </div>
                            );
                          })}
                       </div>
